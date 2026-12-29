@@ -1,0 +1,277 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-hand: var(--font-caveat), 'Segoe Print', 'Bradley Hand', cursive;
+
+  --color-page: #0a0907;
+  --color-ink: #000000;
+  --color-card: #141310;
+  --color-raised: #181714;
+  --color-amber: #f5b014;
+  --color-bright: #ffdf20;
+  --color-line: rgba(255, 255, 255, 0.08);
+
+  --color-background: #0a0907;
+  --color-foreground: #ffffff;
+  --color-primary: #f5b014;
+  --color-primary-foreground: #0a0907;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-ring: #ffdf20;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0a0907;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #0a0907;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #f5b014;
+    color: #000000;
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid #ffdf20;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    [data-scribble] {
+      stroke-dasharray: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 120;
+  transform: translateY(-220%);
+  border-radius: 9999px;
+  background-color: #ffdf20;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0a0907;
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 85% 72% at 50% 18%, black 28%, transparent 80%);
+  mask-image: radial-gradient(ellipse 85% 72% at 50% 18%, black 28%, transparent 80%);
+}
+
+/* Self-scrolling certificate rows */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left var(--marquee-duration, 48s) linear infinite;
+}
+
+.marquee-track[data-direction='right'] {
+  animation-name: marquee-right;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-25%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-25%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    width: auto;
+    flex-wrap: wrap;
+    animation: none;
+  }
+
+  .marquee-track > div {
+    width: 100%;
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .marquee-dup {
+    display: none;
+  }
+}
+
+/* Résumé page: tokens flip to ink-on-paper when printing or saving as PDF */
+.resume-sheet {
+  --rs-text: #ffffff;
+  --rs-muted: rgba(255, 255, 255, 0.72);
+  --rs-faint: rgba(255, 255, 255, 0.48);
+  --rs-surface: #141310;
+  --rs-raised: #181714;
+  --rs-line: rgba(255, 255, 255, 0.1);
+  --rs-accent: #f5b014;
+  --rs-accent-strong: #ffdf20;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .skip-link,
+  .resume-no-print {
+    display: none !important;
+  }
+
+  .resume-page {
+    background: #ffffff !important;
+    min-height: 100vh !important;
+  }
+
+  .resume-sheet {
+    --rs-text: #111111;
+    --rs-muted: #333333;
+    --rs-faint: #555555;
+    --rs-surface: #ffffff;
+    --rs-raised: #f3f3f3;
+    --rs-line: #d4d4d4;
+    --rs-accent: #a86b00;
+    --rs-accent-strong: #7a4f00;
+    max-width: none !important;
+    padding: 12mm 12mm 15mm !important;
+    zoom: 0.9;
+  }
+
+  .resume-sheet * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .resume-layout {
+    display: block !important;
+  }
+
+  .resume-rail {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 16px !important;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rs-line);
+  }
+
+  .resume-rail > div {
+    text-align: left !important;
+  }
+
+  .resume-rail ul {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+  }
+
+  .resume-photo {
+    width: 112px !important;
+    max-width: 112px !important;
+    margin: 0 !important;
+  }
+
+  .resume-name {
+    font-size: 1.75rem !important;
+  }
+
+  .resume-stack {
+    gap: 14px !important;
+  }
+
+  .resume-panel {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .resume-panel h2 {
+    break-after: avoid;
+  }
+
+  .resume-entry {
+    break-inside: avoid;
+  }
+}
